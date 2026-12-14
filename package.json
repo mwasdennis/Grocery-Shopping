@@ -1,0 +1,11 @@
+
+{
+  "name": "grocery-shopping",
+  "version": "1.0.0",
+  "description": "Grocery Shopping Manager Application",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  }
+}
