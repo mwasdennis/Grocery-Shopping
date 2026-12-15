@@ -1,0 +1,289 @@
+
+/* =================================
+   1. General page styling
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --dark: #101510;
+    --dark-light: #1b241c;
+    --green: #39b54a;
+    --green-dark: #278536;
+    --white: #ffffff;
+    --light: #f4f7f4;
+    --gray: #777;
+    --border: #e1e7e1;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: #222;
+    line-height: 1.6;
+}
+
+/* =================================
+   2. Header and navigation
+================================= */
+
+header {
+    background: var(--dark);
+    color: var(--white);
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: var(--green);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 22px;
+}
+
+nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: var(--green);
+}
+
+/* =================================
+   3. Hero section
+================================= */
+
+.hero {
+    background: var(--dark-light);
+    color: var(--white);
+    padding: 65px 7%;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    margin-bottom: 12px;
+}
+
+.hero h1 span {
+    color: var(--green);
+}
+
+.hero p {
+    color: #d4ddd4;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+/* =================================
+   4. Main product section
+================================= */
+
+main {
+    width: 86%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 28px;
+    color: var(--dark);
+}
+
+.section-heading p {
+    color: var(--gray);
+}
+
+/* Search and filter controls */
+
+.product-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.product-controls input,
+.product-controls select {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 15px;
+    background: var(--white);
+    outline: none;
+}
+
+.product-controls input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.product-controls select {
+    min-width: 170px;
+}
+
+.product-controls input:focus,
+.product-controls select:focus {
+    border-color: var(--green);
+}
+
+/* =================================
+   5. Product grid and cards
+================================= */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.product-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.product-image {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    background: #e8eee8;
+}
+
+.product-details {
+    padding: 17px;
+}
+
+.product-details h3 {
+    color: var(--dark);
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.product-description {
+    color: var(--gray);
+    font-size: 14px;
+    min-height: 42px;
+    margin-bottom: 12px;
+}
+
+.product-price {
+    color: var(--green-dark);
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.product-stock {
+    color: var(--gray);
+    font-size: 13px;
+}
+
+/* =================================
+   6. Loading, errors and empty results
+================================= */
+
+.status-message {
+    text-align: center;
+    padding: 25px;
+    color: var(--gray);
+    grid-column: 1 / -1;
+}
+
+.error-message {
+    color: #b42318;
+    background: #fff0ef;
+    border: 1px solid #f3c2bd;
+    border-radius: 7px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+/* =================================
+   7. Footer
+================================= */
+
+footer {
+    background: var(--dark);
+    color: #d4ddd4;
+    text-align: center;
+    padding: 22px;
+    margin-top: 60px;
+}
+
+footer span {
+    color: var(--green);
+}
+
+/* =================================
+   8. Responsive layout
+================================= */
+
+@media (max-width: 600px) {
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    main {
+        width: 92%;
+    }
+
+    .hero {
+        padding: 45px 5%;
+    }
+
+    .product-controls {
+        flex-direction: column;
+    }
+
+    .product-controls input,
+    .product-controls select {
+        width: 100%;
+    }
+}
+
+
+.about-section,
+.contact-section {
+    width: 86%;
+    max-width: 1200px;
+    margin: 45px auto;
+    text-align: center;
+}
+
+.about-section .section-heading p,
+.contact-section .section-heading p {
+    max-width: 750px;
+    margin: 10px auto;
+}
