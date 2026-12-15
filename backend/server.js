@@ -1,18 +1,50 @@
 //Creating a simple Express server for the Grocery Shopping Manager application
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
 
-const app = express(); // Create an instance of the Express application
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const db = require("./database");
+
+const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-const PORT = process.env.PORT || 3000; // Use the PORT from environment variables or default to 3000
-
-app.get('/', (req, res) => {
-    res.send('Welcome to Grocery Shopping Manager API!');
+// Welcome route
+app.get("/", (req, res) => {
+    res.send("Grocery Shopping Manager API is running!");
 });
+
+// Test MySQL connection
+app.get("/api/db-test", async (req, res) => {
+    try {
+        const [result] = await db.query(
+            "SELECT DATABASE() AS databaseName"
+        );
+
+        const [tables] = await db.query("SHOW TABLES");
+
+        res.json({
+            message: "MySQL connection successful!",
+            database: result[0].databaseName,
+            tables: tables.map(
+                table => Object.values(table)[0]
+            )
+        });
+
+    } catch (error) {
+        console.error("Database error:", error.message);
+
+        res.status(500).json({
+            message: "Database connection failed",
+            error: error.message
+        });
+    }
+});
+
+// Start server
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
