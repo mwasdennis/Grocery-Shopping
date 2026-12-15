@@ -287,3 +287,14 @@ footer span {
     max-width: 750px;
     margin: 10px auto;
 }
+
+.product-category {
+    display: inline-block;
+    background-color: rgba(57, 181, 74, 0.15);
+    color: #39b54a;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 8px 0;
+}

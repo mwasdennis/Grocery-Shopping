@@ -100,6 +100,10 @@ function displayProducts(products) {
         const name = document.createElement("h3");
         name.textContent = product.product_name;
 
+        const category = document.createElement("p");
+        category.className = "product-category";
+        category.textContent = product.category_name;
+
         const description = document.createElement("p");
         description.className = "product-description";
         description.textContent =
@@ -115,7 +119,7 @@ function displayProducts(products) {
         stock.textContent =
             `Available stock: ${product.stock_quantity}`;
 
-        details.append(name, description, price, stock);
+        details.append(name, category, description, price, stock);
         card.append(image, details);
 
         productGrid.appendChild(card);
@@ -128,17 +132,22 @@ function displayProducts(products) {
 
 function populateCategories(products) {
     const categories = [
-        ...new Set(products.map(product => product.category_id))
+        ...new Map(
+            products.map(product => [
+                product.category_id,
+                product.category_name
+            ])
+        )
     ];
 
     categoryFilter.innerHTML =
         '<option value="all">All Categories</option>';
 
-    categories.forEach(categoryId => {
+    categories.forEach(([categoryId, categoryName]) => {
         const option = document.createElement("option");
 
         option.value = categoryId;
-        option.textContent = `Category ${categoryId}`;
+        option.textContent = categoryName;
 
         categoryFilter.appendChild(option);
     });

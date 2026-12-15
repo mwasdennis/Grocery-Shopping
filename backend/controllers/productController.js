@@ -5,8 +5,15 @@ const db = require("../database");
 const getAllProducts = async (req, res) => {
     try {
         const [products] = await db.query(
-            "SELECT * FROM products WHERE is_active = 1 ORDER BY created_at DESC"
-        );
+    `SELECT
+        p.*,
+        c.category_name
+     FROM products p
+     LEFT JOIN categories c
+        ON p.category_id = c.category_id
+     WHERE p.is_active = 1
+     ORDER BY p.created_at DESC`
+);
 
         res.status(200).json({
             success: true,
@@ -30,10 +37,16 @@ const getProductById = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const [products] = await db.query(
-            "SELECT * FROM products WHERE product_id = ? AND is_active = 1",
-            [id]
-        );
+       const [products] = await db.query(
+    `SELECT
+        p.*,
+        c.category_name
+     FROM products p
+     LEFT JOIN categories c
+        ON p.category_id = c.category_id
+     WHERE p.product_id = ? AND p.is_active = 1`,
+    [id]
+);
 
         if (products.length === 0) {
             return res.status(404).json({
