@@ -1,2 +1,16 @@
-node_modules/
+# Environment variables and sensitive credentials
 .env
+.env.*
+
+# Allow example environment configuration
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
