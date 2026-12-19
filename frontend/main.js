@@ -18,6 +18,16 @@ const errorMessage = document.getElementById("error-message");
 
 // Store products retrieved from the API
 let allProducts = [];
+// Store products selected by the customer
+let cart = [];
+
+// Shopping cart HTML elements
+const cartCount = document.getElementById("cart-count");
+const cartItems = document.getElementById("cart-items");
+const cartSubtotal = document.getElementById("cart-subtotal");
+const cartTotal = document.getElementById("cart-total");
+const clearCartButton = document.getElementById("clear-cart-btn");
+const checkoutButton = document.getElementById("checkout-btn");
 
 // ======================================
 // 3. Fetch products from the backend
@@ -119,7 +129,16 @@ function displayProducts(products) {
         stock.textContent =
             `Available stock: ${product.stock_quantity}`;
 
-        details.append(name, category, description, price, stock);
+       // Add to Cart button
+        const addButton = document.createElement("button");
+
+        addButton.className = "add-to-cart-btn";
+        addButton.textContent = "Add to Cart";
+
+        addButton.dataset.productId = product.product_id;
+
+        details.append(name, category, description, price, stock, addButton);
+
         card.append(image, details);
 
         productGrid.appendChild(card);
@@ -208,4 +227,191 @@ sortSelect.addEventListener("change", filterAndSortProducts);
 // 8. Start the application
 // ======================================
 
-document.addEventListener("DOMContentLoaded", fetchProducts);
+document.addEventListener("DOMContentLoaded", function() {
+    fetchProducts();
+    renderCart();
+});
+
+// ======================================
+// 9. ADD PRODUCTS TO CART
+// ======================================
+
+function addToCart(productId) {
+    const product = allProducts.find(
+        item => Number(item.product_id) === Number(productId)
+    );
+
+    if (!product) return;
+
+    const existingItem = cart.find(
+        item => Number(item.product_id) === Number(productId)
+    );
+
+    if (existingItem) {
+        if (existingItem.quantity >= Number(product.stock_quantity)) {
+            alert("You cannot add more than the available stock.");
+            return;
+        }
+
+        existingItem.quantity++;
+    } else {
+        if (Number(product.stock_quantity) <= 0) {
+            alert("This product is currently out of stock.");
+            return;
+        }
+
+        cart.push({
+            ...product,
+            quantity: 1
+        });
+    }
+
+    renderCart();
+}
+
+// ======================================
+// 10. DISPLAY CART ITEMS
+// ======================================
+
+function renderCart() {
+    cartItems.innerHTML = "";
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = `
+            <p class="status-message">
+                Your shopping cart is currently empty.
+            </p>
+        `;
+    }
+
+    let subtotal = 0;
+    let totalQuantity = 0;
+
+    cart.forEach(item => {
+        const itemSubtotal = Number(item.price) * item.quantity;
+
+        subtotal += itemSubtotal;
+        totalQuantity += item.quantity;
+
+        const cartItem = document.createElement("div");
+        cartItem.className = "cart-item";
+
+        const details = document.createElement("div");
+        details.className = "cart-item-details";
+
+        const name = document.createElement("h4");
+        name.textContent = item.product_name;
+
+        const price = document.createElement("p");
+        price.textContent =
+            `KSh ${Number(item.price).toFixed(2)} each`;
+
+        const quantity = document.createElement("div");
+        quantity.className = "quantity-controls";
+
+        quantity.innerHTML = `
+            <button data-action="decrease"
+                    data-id="${item.product_id}">−</button>
+
+            <span>${item.quantity}</span>
+
+            <button data-action="increase"
+                    data-id="${item.product_id}">+</button>
+        `;
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove-item-btn";
+        removeButton.textContent = "Remove";
+        removeButton.dataset.action = "remove";
+        removeButton.dataset.id = item.product_id;
+
+        details.append(name, price, quantity, removeButton);
+        cartItem.appendChild(details);
+
+        cartItems.appendChild(cartItem);
+    });
+
+    cartCount.textContent = totalQuantity;
+
+    cartSubtotal.textContent = `KSh ${subtotal.toFixed(2)}`;
+
+    // Delivery is currently free.
+    cartTotal.textContent = `KSh ${subtotal.toFixed(2)}`;
+
+    checkoutButton.disabled = cart.length === 0;
+}
+
+// ======================================
+// 11. UPDATE CART ITEMS
+// ======================================
+
+cartItems.addEventListener("click", function(event) {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const productId = Number(button.dataset.id);
+    const action = button.dataset.action;
+
+    const item = cart.find(
+        product => Number(product.product_id) === productId
+    );
+
+    if (!item) return;
+
+    if (action === "increase") {
+        if (item.quantity >= Number(item.stock_quantity)) {
+            alert("Maximum available stock reached.");
+            return;
+        }
+
+        item.quantity++;
+    }
+
+    if (action === "decrease") {
+        item.quantity--;
+
+        if (item.quantity <= 0) {
+            cart = cart.filter(
+                product => Number(product.product_id) !== productId
+            );
+        }
+    }
+
+    if (action === "remove") {
+        cart = cart.filter(
+            product => Number(product.product_id) !== productId
+        );
+    }
+
+    renderCart();
+});
+
+// ======================================
+// 12. CLEAR CART
+// ======================================
+
+clearCartButton.addEventListener("click", function() {
+    if (cart.length === 0) return;
+
+    const confirmation = confirm(
+        "Are you sure you want to clear your shopping cart?"
+    );
+
+    if (confirmation) {
+        cart = [];
+        renderCart();
+    }
+});
+
+// ======================================
+// 13. ADD TO CART BUTTON EVENTS
+// ======================================
+
+productGrid.addEventListener("click", function(event) {
+    const button = event.target.closest(".add-to-cart-btn");
+
+    if (!button) return;
+
+    addToCart(button.dataset.productId);
+});
