@@ -230,6 +230,101 @@
             <button id="checkout-btn" class="checkout-btn">
                 Proceed to Checkout
             </button>
+             
+            <!-- CHECKOUT FORM -->
+<div id="checkout-form-container" hidden>
+
+    <h3>Checkout Details</h3>
+
+    <form id="checkout-form">
+
+       <!-- COUNTY SELECTION -->
+<div class="form-group">
+
+    <label for="delivery-county">County</label>
+
+    <select id="delivery-county" required>
+        <option value="">Select County</option>
+    </select>
+
+</div>
+
+<!-- SUB-COUNTY SELECTION -->
+<div class="form-group">
+
+    <label for="delivery-subcounty">Sub-County</label>
+
+    <select id="delivery-subcounty" required disabled>
+        <option value="">Select Sub-County</option>
+    </select>
+
+</div>
+
+<!-- WARD SELECTION -->
+<div class="form-group">
+
+    <label for="delivery-ward">Ward</label>
+
+    <select id="delivery-ward" required disabled>
+        <option value="">Select Ward</option>
+    </select>
+
+</div>
+
+<!-- ADDITIONAL DIRECTIONS -->
+<div class="form-group">
+
+    <label for="delivery-directions">
+        Estate, Street, Building or Landmark
+    </label>
+
+    <textarea
+        id="delivery-directions"
+        placeholder="e.g. Kilimani, near Yaya Centre, Apartment 4B"
+        rows="3"
+        maxlength="255"
+        required
+    ></textarea>
+
+</div>
+
+        <div class="form-group">
+
+            <label for="payment-method">
+                Payment Method
+            </label>
+
+            <select id="payment-method" disabled>
+                <option value="cash">
+                    Cash on Delivery
+                </option>
+            </select>
+
+        </div>
+
+        <button type="submit" id="place-order-btn">
+            Place Order
+        </button>
+
+        <button type="button" id="cancel-checkout-btn">
+            Cancel
+        </button>
+
+    </form>
+
+</div>
+
+<!-- ORDER CONFIRMATION -->
+<div id="order-confirmation" hidden>
+
+    <h3>Order Placed Successfully!</h3>
+
+    <p id="order-confirmation-message"></p>
+
+    <button type="button" id="continue-shopping-btn">
+        Continue Shopping
+    </button>
+</div>
 
         </div>
 
@@ -292,7 +387,9 @@
 
 
     <!-- External JavaScript -->
+     <script src="location.js"></script>
     <script src="main.js"></script>
+    
 
 </body>
 

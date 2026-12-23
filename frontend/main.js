@@ -104,6 +104,32 @@ const clearCartButton = document.getElementById("clear-cart-btn");
 const checkoutButton = document.getElementById("checkout-btn");
 
 // ======================================
+// CHECKOUT HTML ELEMENTS
+// ======================================
+
+const checkoutFormContainer = document.getElementById(
+    "checkout-form-container"
+);
+
+const checkoutForm = document.getElementById("checkout-form");
+
+const cancelCheckoutButton = document.getElementById(
+    "cancel-checkout-btn"
+);
+
+const orderConfirmation = document.getElementById(
+    "order-confirmation"
+);
+
+const orderConfirmationMessage = document.getElementById(
+    "order-confirmation-message"
+);
+
+const continueShoppingButton = document.getElementById(
+    "continue-shopping-btn"
+);
+
+// ======================================
 // 3. Fetch products from the backend
 // ======================================
 
@@ -637,6 +663,45 @@ logoutButton.addEventListener("click", function() {
 
 });
 
+// ======================================
+// 16. CHECKOUT FORM DISPLAY
+// ======================================
+
+// Open checkout form
+checkoutButton.addEventListener("click", function() {
+
+    if (cart.length === 0) {
+        alert("Your shopping cart is empty.");
+        return;
+    }
+
+    checkoutFormContainer.hidden = false;
+    orderConfirmation.hidden = true;
+
+    checkoutFormContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});
+
+// Cancel checkout
+cancelCheckoutButton.addEventListener("click", function() {
+
+    checkoutFormContainer.hidden = true;
+
+});
+
+// Continue shopping after successful order
+continueShoppingButton.addEventListener("click", function() {
+
+    orderConfirmation.hidden = true;
+
+    document.getElementById("cart-section").scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
 // ======================================
 // 15. CHECK EXISTING LOGIN SESSION
 // ======================================
