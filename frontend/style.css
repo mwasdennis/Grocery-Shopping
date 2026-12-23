@@ -470,3 +470,89 @@ footer span {
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* ==============================
+   CUSTOMER LOGIN SECTION
+============================== */
+
+.account-section {
+    width: 86%;
+    max-width: 1200px;
+    margin: 45px auto;
+}
+
+.login-container {
+    max-width: 450px;
+    background: var(--dark-light);
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--white);
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+#login-btn,
+#logout-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#login-btn:hover,
+#logout-btn:hover {
+    background: var(--green-dark);
+}
+
+#auth-message {
+    margin-top: 15px;
+    color: var(--green);
+}
+
+/* ==============================
+   LOGIN PROTECTION
+============================== */
+
+[hidden] {
+    display: none !important;
+}
+
+#logout-btn {
+    padding: 10px 18px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#logout-btn:hover {
+    background: var(--green-dark);
+}
+
+#auth-message {
+    margin-top: 15px;
+    font-weight: 600;
+}

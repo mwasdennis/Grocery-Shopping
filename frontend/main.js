@@ -5,6 +5,19 @@
 
 const API_URL = "http://localhost:3000/api/products";
 
+// Authentication API
+const AUTH_API_URL = "http://localhost:3000/api/auth";
+
+// Protected cart API
+const CART_API_URL = "http://localhost:3000/api/cart";
+
+// Authentication HTML elements
+const accountSection = document.getElementById("account");
+const appContent = document.getElementById("app-content");
+const loginForm = document.getElementById("login-form");
+const loginButton = document.getElementById("login-btn");
+const logoutButton = document.getElementById("logout-btn");
+const authMessage = document.getElementById("auth-message");
 // ======================================
 // 2. Get HTML elements
 // ======================================
@@ -228,10 +241,8 @@ sortSelect.addEventListener("change", filterAndSortProducts);
 // ======================================
 
 document.addEventListener("DOMContentLoaded", function() {
-    fetchProducts();
-    renderCart();
+    checkLoginSession();
 });
-
 // ======================================
 // 9. ADD PRODUCTS TO CART
 // ======================================
@@ -415,3 +426,142 @@ productGrid.addEventListener("click", function(event) {
 
     addToCart(button.dataset.productId);
 });
+
+// ======================================
+// 14. CUSTOMER AUTHENTICATION
+// ======================================
+
+// Show the main website after successful login
+function showMainApp() {
+    accountSection.hidden = true;
+    appContent.hidden = false;
+
+    fetchProducts();
+    renderCart();
+}
+
+// Return to the login screen
+function showLoginPage() {
+    appContent.hidden = true;
+    accountSection.hidden = false;
+
+    authMessage.textContent = "";
+    loginForm.reset();
+}
+
+// Handle customer login
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    authMessage.textContent = "Logging in...";
+    authMessage.style.color = "var(--green)";
+
+    loginButton.disabled = true;
+
+    try {
+
+        const response = await fetch(`${AUTH_API_URL}/login`, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                email,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.token) {
+            throw new Error(data.message || "Login failed.");
+        }
+
+        // Save token for this browser tab session
+        sessionStorage.setItem("authToken", data.token);
+
+        authMessage.textContent = "Login successful!";
+
+        showMainApp();
+
+    } catch (error) {
+
+        authMessage.textContent = error.message;
+        authMessage.style.color = "#dc3545";
+
+    } finally {
+
+        loginButton.disabled = false;
+
+    }
+
+});
+
+// Handle logout
+logoutButton.addEventListener("click", function() {
+
+    sessionStorage.removeItem("authToken");
+
+    // Clear the local cart display
+    cart = [];
+
+    renderCart();
+
+    showLoginPage();
+
+});
+
+// ======================================
+// 15. CHECK EXISTING LOGIN SESSION
+// ======================================
+
+async function checkLoginSession() {
+
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        showLoginPage();
+        return;
+    }
+
+    try {
+
+        // Ask the protected cart API to validate the token
+        const response = await fetch(CART_API_URL, {
+
+            method: "GET",
+
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("Session expired.");
+        }
+
+        showMainApp();
+
+    } catch (error) {
+
+        sessionStorage.removeItem("authToken");
+
+        showLoginPage();
+
+        authMessage.textContent =
+            "Your session has expired. Please log in again.";
+
+        authMessage.style.color = "#dc3545";
+
+    }
+
+}

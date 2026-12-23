@@ -14,9 +14,55 @@
 
 <body>
 
-    <!-- ==============================
+     <!-- CUSTOMER LOGIN SECTION -->
+    <section class="account-section" id="account">
+
+        <div class="section-heading">
+            <h2>Customer Login</h2>
+            <p>Please log in to access your account and manage your shopping cart.</p>
+        </div>
+
+        <div class="login-container">
+
+            <form id="login-form">
+
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <p id="auth-message" role="status"></p>
+
+        </div>
+
+    </section>
+
+    <!-- MAIN WEBSITE: HIDDEN UNTIL LOGIN -->
+    <div id="app-content" hidden>
+            <!-- 
          HEADER AND NAVIGATION
-    =============================== -->
+     -->
 
     <header>
         <div class="logo">
@@ -32,6 +78,9 @@
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
         </nav>
+        <button id="logout-btn" type="button">
+    Logout
+        </button>
     </header>
 
 
@@ -52,7 +101,6 @@
         </p>
 
     </section>
-
 
     <!-- ==============================
          MAIN PRODUCT SECTION
@@ -239,6 +287,8 @@
         </p>
 
     </footer>
+
+    </div>
 
 
     <!-- External JavaScript -->
