@@ -11,6 +11,9 @@ const AUTH_API_URL = "http://localhost:3000/api/auth";
 // Protected cart API
 const CART_API_URL = "http://localhost:3000/api/cart";
 
+// Protected orders API
+const ORDER_API_URL = "http://localhost:3000/api/orders";
+
 // Authentication HTML elements
 const accountSection = document.getElementById("account");
 const appContent = document.getElementById("app-content");
@@ -111,6 +114,10 @@ const checkoutFormContainer = document.getElementById(
     "checkout-form-container"
 );
 
+const deliveryDirections = document.getElementById("delivery-directions");
+const paymentMethodSelect = document.getElementById("payment-method");
+const placeOrderButton = document.getElementById("place-order-btn");
+
 const checkoutForm = document.getElementById("checkout-form");
 
 const cancelCheckoutButton = document.getElementById(
@@ -121,9 +128,12 @@ const orderConfirmation = document.getElementById(
     "order-confirmation"
 );
 
-const orderConfirmationMessage = document.getElementById(
-    "order-confirmation-message"
-);
+const confirmedOrderId = document.getElementById("confirmed-order-id");
+const confirmedOrderTotal = document.getElementById("confirmed-order-total");
+const confirmedPaymentMethod = document.getElementById("confirmed-payment-method");
+const confirmedPaymentStatus = document.getElementById("confirmed-payment-status");
+const confirmedOrderStatus = document.getElementById("confirmed-order-status");
+const confirmedDeliveryAddress = document.getElementById("confirmed-delivery-address");
 
 const continueShoppingButton = document.getElementById(
     "continue-shopping-btn"
@@ -702,6 +712,131 @@ continueShoppingButton.addEventListener("click", function() {
     });
 
 });
+
+
+// ======================================
+// 17. SUBMIT CUSTOMER ORDER
+// ======================================
+
+checkoutForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    // Get selected delivery locations
+    const county = countySelect.options[countySelect.selectedIndex].text;
+    const subcounty = subcountySelect.options[subcountySelect.selectedIndex].text;
+    const ward = wardSelect.options[wardSelect.selectedIndex].text;
+
+    // Get additional delivery directions
+    const directions = deliveryDirections.value.trim();
+
+    // Validate selected locations
+    if (!countySelect.value || !subcountySelect.value || !wardSelect.value) {
+        alert("Please select your county, sub-county and ward.");
+        return;
+    }
+
+    if (!directions) {
+        alert("Please enter your delivery directions.");
+        return;
+    }
+
+    // Construct complete delivery address
+    const deliveryAddress =
+        `${county} County, ${subcounty} Sub-County, ${ward} Ward. Directions: ${directions}`;
+
+    // Backend delivery_address column allows a maximum of 255 characters
+    if (deliveryAddress.length > 255) {
+        alert("Your delivery address is too long. Please shorten your directions.");
+        return;
+    }
+
+    // Get authentication token
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        alert("Your session has expired. Please log in again.");
+        showLoginPage();
+        return;
+    }
+
+    // Prevent duplicate submissions
+    placeOrderButton.disabled = true;
+    placeOrderButton.textContent = "Processing Order...";
+
+    try {
+
+        const response = await fetch(ORDER_API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify({
+                delivery_address: deliveryAddress
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to place your order.");
+        }
+
+        // Get order details returned by the backend
+const order = data.order;
+
+// Display individual order details
+confirmedOrderId.textContent = `#${order.order_id}`;
+
+confirmedOrderTotal.textContent =
+    `KSh ${Number(order.total_amount).toFixed(2)}`;
+
+confirmedPaymentMethod.textContent =
+    order.payment_method.toUpperCase();
+
+confirmedPaymentStatus.textContent =
+    order.payment_status.toUpperCase();
+
+confirmedOrderStatus.textContent =
+    order.order_status.toUpperCase();
+
+confirmedDeliveryAddress.textContent =
+    order.delivery_address;
+    
+        // Hide checkout form
+        checkoutFormContainer.hidden = true;
+
+        // Show confirmation
+        orderConfirmation.hidden = false;
+
+        orderConfirmation.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        // Refresh shopping cart
+        await fetchCart();
+
+    } catch (error) {
+
+        console.error("Checkout error:", error);
+
+        alert(error.message);
+
+    } finally {
+
+        placeOrderButton.disabled = false;
+        placeOrderButton.textContent = "Place Order";
+
+    }
+
+});
+
 // ======================================
 // 15. CHECK EXISTING LOGIN SESSION
 // ======================================
