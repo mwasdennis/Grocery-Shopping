@@ -34,6 +34,67 @@ let allProducts = [];
 // Store products selected by the customer
 let cart = [];
 
+// ======================================
+// AUTHENTICATED CART API HELPER
+// ======================================
+
+async function cartRequest(endpoint, options = {}) {
+
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        throw new Error("Please log in to manage your cart.");
+    }
+
+    const response = await fetch(`${CART_API_URL}${endpoint}`, {
+        ...options,
+
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...options.headers
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+
+        if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem("authToken");
+            showLoginPage();
+        }
+
+        throw new Error(data.message || "Cart operation failed.");
+    }
+
+    return data;
+}
+
+// ======================================
+// FETCH CUSTOMER CART FROM MYSQL
+// ======================================
+
+async function fetchCart() {
+
+    try {
+
+        const data = await cartRequest("/", {
+            method: "GET"
+        });
+
+        cart = data.items || [];
+
+        renderCart();
+
+    } catch (error) {
+
+        console.error("Cart loading error:", error);
+
+        alert(error.message);
+
+    }
+}
 // Shopping cart HTML elements
 const cartCount = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
@@ -243,103 +304,128 @@ sortSelect.addEventListener("change", filterAndSortProducts);
 document.addEventListener("DOMContentLoaded", function() {
     checkLoginSession();
 });
+
 // ======================================
-// 9. ADD PRODUCTS TO CART
+// ADD PRODUCT TO DATABASE CART
 // ======================================
 
-function addToCart(productId) {
-    const product = allProducts.find(
-        item => Number(item.product_id) === Number(productId)
-    );
+async function addToCart(productId) {
 
-    if (!product) return;
+    try {
 
-    const existingItem = cart.find(
-        item => Number(item.product_id) === Number(productId)
-    );
+        const data = await cartRequest("/add", {
 
-    if (existingItem) {
-        if (existingItem.quantity >= Number(product.stock_quantity)) {
-            alert("You cannot add more than the available stock.");
-            return;
-        }
+            method: "POST",
 
-        existingItem.quantity++;
-    } else {
-        if (Number(product.stock_quantity) <= 0) {
-            alert("This product is currently out of stock.");
-            return;
-        }
+            body: JSON.stringify({
+                product_id: Number(productId),
+                quantity: 1
+            })
 
-        cart.push({
-            ...product,
-            quantity: 1
         });
+
+        await fetchCart();
+
+        console.log(data.message);
+
+    } catch (error) {
+
+        alert(error.message);
+
     }
 
-    renderCart();
 }
 
 // ======================================
-// 10. DISPLAY CART ITEMS
+// DISPLAY DATABASE CART
 // ======================================
 
 function renderCart() {
+
     cartItems.innerHTML = "";
 
     if (cart.length === 0) {
+
         cartItems.innerHTML = `
             <p class="status-message">
                 Your shopping cart is currently empty.
             </p>
         `;
+
     }
 
     let subtotal = 0;
     let totalQuantity = 0;
 
     cart.forEach(item => {
+
         const itemSubtotal = Number(item.price) * item.quantity;
 
         subtotal += itemSubtotal;
-        totalQuantity += item.quantity;
+        totalQuantity += Number(item.quantity);
 
         const cartItem = document.createElement("div");
+
         cartItem.className = "cart-item";
 
         const details = document.createElement("div");
+
         details.className = "cart-item-details";
 
         const name = document.createElement("h4");
+
         name.textContent = item.product_name;
 
         const price = document.createElement("p");
+
         price.textContent =
             `KSh ${Number(item.price).toFixed(2)} each`;
 
         const quantity = document.createElement("div");
+
         quantity.className = "quantity-controls";
 
         quantity.innerHTML = `
-            <button data-action="decrease"
-                    data-id="${item.product_id}">−</button>
+            <button
+                data-action="decrease"
+                data-id="${item.cart_item_id}"
+            >−</button>
 
             <span>${item.quantity}</span>
 
-            <button data-action="increase"
-                    data-id="${item.product_id}">+</button>
+            <button
+                data-action="increase"
+                data-id="${item.cart_item_id}"
+            >+</button>
         `;
 
-        const removeButton = document.createElement("button");
-        removeButton.className = "remove-item-btn";
-        removeButton.textContent = "Remove";
-        removeButton.dataset.action = "remove";
-        removeButton.dataset.id = item.product_id;
+        const itemTotal = document.createElement("p");
 
-        details.append(name, price, quantity, removeButton);
+        itemTotal.textContent =
+            `Item total: KSh ${itemSubtotal.toFixed(2)}`;
+
+        const removeButton = document.createElement("button");
+
+        removeButton.className = "remove-item-btn";
+
+        removeButton.textContent = "Remove";
+
+        removeButton.dataset.action = "remove";
+
+        removeButton.dataset.id = item.cart_item_id;
+
+        details.append(
+            name,
+            price,
+            quantity,
+            itemTotal,
+            removeButton
+        );
+
         cartItem.appendChild(details);
 
         cartItems.appendChild(cartItem);
+
     });
 
     cartCount.textContent = totalQuantity;
@@ -350,52 +436,84 @@ function renderCart() {
     cartTotal.textContent = `KSh ${subtotal.toFixed(2)}`;
 
     checkoutButton.disabled = cart.length === 0;
+
 }
 
-// ======================================
-// 11. UPDATE CART ITEMS
-// ======================================
 
-cartItems.addEventListener("click", function(event) {
+// UPDATE AND REMOVE DATABASE CART ITEMS
+
+cartItems.addEventListener("click", async function(event) {
+
     const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    const productId = Number(button.dataset.id);
+    const cartItemId = Number(button.dataset.id);
+
     const action = button.dataset.action;
 
     const item = cart.find(
-        product => Number(product.product_id) === productId
+        product => Number(product.cart_item_id) === cartItemId
     );
 
     if (!item) return;
 
-    if (action === "increase") {
-        if (item.quantity >= Number(item.stock_quantity)) {
-            alert("Maximum available stock reached.");
-            return;
+    try {
+
+        if (action === "increase") {
+
+            await cartRequest(`/item/${cartItemId}`, {
+
+                method: "PUT",
+
+                body: JSON.stringify({
+                    quantity: Number(item.quantity) + 1
+                })
+
+            });
+
         }
 
-        item.quantity++;
-    }
+        if (action === "decrease") {
 
-    if (action === "decrease") {
-        item.quantity--;
+            if (Number(item.quantity) <= 1) {
 
-        if (item.quantity <= 0) {
-            cart = cart.filter(
-                product => Number(product.product_id) !== productId
-            );
+                await cartRequest(`/item/${cartItemId}`, {
+                    method: "DELETE"
+                });
+
+            } else {
+
+                await cartRequest(`/item/${cartItemId}`, {
+
+                    method: "PUT",
+
+                    body: JSON.stringify({
+                        quantity: Number(item.quantity) - 1
+                    })
+
+                });
+
+            }
+
         }
+
+        if (action === "remove") {
+
+            await cartRequest(`/item/${cartItemId}`, {
+                method: "DELETE"
+            });
+
+        }
+
+        await fetchCart();
+
+    } catch (error) {
+
+        alert(error.message);
+
     }
 
-    if (action === "remove") {
-        cart = cart.filter(
-            product => Number(product.product_id) !== productId
-        );
-    }
-
-    renderCart();
 });
 
 // ======================================
@@ -433,11 +551,13 @@ productGrid.addEventListener("click", function(event) {
 
 // Show the main website after successful login
 function showMainApp() {
+
     accountSection.hidden = true;
     appContent.hidden = false;
 
     fetchProducts();
-    renderCart();
+    fetchCart();
+
 }
 
 // Return to the login screen
