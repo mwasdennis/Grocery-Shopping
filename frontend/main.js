@@ -49,12 +49,40 @@ const adminOrdersError = document.getElementById("admin-orders-error");
 const adminOrdersEmpty = document.getElementById("admin-orders-empty");
 const adminOrdersList = document.getElementById("admin-orders-list");
 
+// ======================================
+// ADMIN PRODUCT MANAGEMENT ELEMENTS
+// ======================================
+
+const adminProductForm = document.getElementById("admin-product-form");
+const adminProductId = document.getElementById("admin-product-id");
+const adminProductName = document.getElementById("admin-product-name");
+const adminProductCategory = document.getElementById("admin-product-category");
+const adminProductSku = document.getElementById("admin-product-sku");
+const adminProductDescription = document.getElementById("admin-product-description");
+const adminProductPrice = document.getElementById("admin-product-price");
+const adminProductStock = document.getElementById("admin-product-stock");
+const adminProductImage = document.getElementById("admin-product-image");
+
+const adminProductFormHeading = document.getElementById("product-form-heading");
+const saveAdminProductButton = document.getElementById("save-admin-product-btn");
+const cancelAdminProductEditButton = document.getElementById("cancel-admin-product-edit");
+
+const adminProductMessage = document.getElementById("admin-product-message");
+
+const refreshAdminProductsButton = document.getElementById("refresh-admin-products");
+const adminProductsLoading = document.getElementById("admin-products-loading");
+const adminProductsError = document.getElementById("admin-products-error");
+const adminProductsEmpty = document.getElementById("admin-products-empty");
+const adminProductsList = document.getElementById("admin-products-list");
+
 const refreshAdminOrdersButton = document.getElementById(
     "refresh-admin-orders"
 );
 
 // Store products retrieved from the API
 let allProducts = [];
+// Stores products displayed in the admin inventory
+let adminProducts = [];
 // Store products selected by the customer
 let cart = [];
 
@@ -319,6 +347,371 @@ async function fetchAdminOrders() {
     }
 
 }
+
+
+async function fetchAdminProducts() {
+
+    adminProductsLoading.hidden = false;
+    adminProductsError.hidden = true;
+    adminProductsEmpty.hidden = true;
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Failed to load products.");
+        }
+
+        adminProducts = data.products || [];
+
+        renderAdminProducts(adminProducts);
+
+    } catch (error) {
+
+        console.error("Admin products error:", error);
+
+        adminProductsError.textContent = error.message;
+        adminProductsError.hidden = false;
+
+    } finally {
+
+        adminProductsLoading.hidden = true;
+
+    }
+}
+
+
+function renderAdminProducts(products) {
+
+    adminProductsList.replaceChildren();
+
+    if (products.length === 0) {
+        adminProductsEmpty.hidden = false;
+        return;
+    }
+
+    adminProductsEmpty.hidden = true;
+
+    products.forEach(product => {
+
+        const card = document.createElement("div");
+        card.className = "admin-product-card";
+
+        const name = document.createElement("h4");
+        name.textContent = product.product_name;
+
+        const category = document.createElement("p");
+        category.textContent =
+            `Category: ${product.category_name || "Uncategorized"}`;
+
+        const sku = document.createElement("p");
+        sku.textContent = `SKU: ${product.sku || "Not assigned"}`;
+
+        const price = document.createElement("p");
+        price.textContent =
+            `Price: KSh ${Number(product.price).toFixed(2)}`;
+
+        const stock = document.createElement("p");
+        stock.textContent =
+            `Stock: ${product.stock_quantity}`;
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "admin-edit-product-btn";
+        editButton.dataset.id = product.product_id;
+        editButton.textContent = "Edit";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "admin-delete-product-btn";
+        deleteButton.dataset.id = product.product_id;
+        deleteButton.textContent = "Deactivate";
+
+        card.append(
+            name,
+            category,
+            sku,
+            price,
+            stock,
+            editButton,
+            deleteButton
+        );
+
+        adminProductsList.appendChild(card);
+
+    });
+}
+
+if (refreshAdminProductsButton) {
+    refreshAdminProductsButton.addEventListener("click", fetchAdminProducts);
+}
+
+// ======================================
+// ADMIN PRODUCT API REQUEST HELPER
+// ======================================
+
+async function adminProductRequest(endpoint, options = {}) {
+
+    const token = sessionStorage.getItem("authToken");
+
+    const headers = {
+        ...(options.headers || {})
+    };
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (options.body) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Product request failed.");
+    }
+
+    return data;
+}
+
+// ======================================
+// ADD NEW PRODUCT
+// ======================================
+
+adminProductForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const productData = {
+        category_id: Number(adminProductCategory.value),
+        product_name: adminProductName.value.trim(),
+        sku: adminProductSku.value.trim() || null,
+        description: adminProductDescription.value.trim() || null,
+        price: Number(adminProductPrice.value),
+        stock_quantity: Number(adminProductStock.value),
+        image_url: adminProductImage.value.trim() || null
+    };
+
+    // Basic validation
+    if (
+        !productData.category_id ||
+        !productData.product_name ||
+        !Number.isFinite(productData.price) ||
+        productData.price < 0 ||
+        !Number.isInteger(productData.stock_quantity) ||
+        productData.stock_quantity < 0
+    ) {
+        adminProductMessage.textContent =
+            "Please enter valid product information.";
+
+        return;
+    }
+
+    saveAdminProductButton.disabled = true;
+    saveAdminProductButton.textContent = "Saving...";
+
+    adminProductMessage.textContent = "Adding product...";
+
+    try {
+
+       const editingProductId = adminProductId.value;
+
+        const data = await adminProductRequest(
+        editingProductId ? `/${editingProductId}` : "",
+        {
+        method: editingProductId ? "PUT" : "POST",
+        body: JSON.stringify(productData)
+        }
+);
+
+      adminProductMessage.textContent =
+    data.message || (
+        editingProductId
+            ? "Product updated successfully!"
+            : "Product added successfully!"
+    );
+
+resetAdminProductForm();
+
+        // Refresh admin inventory and customer product listing
+        await fetchAdminProducts();
+        await fetchProducts();
+
+    } catch (error) {
+
+        console.error("Add product error:", error);
+
+        adminProductMessage.textContent = error.message;
+
+    } finally {
+
+        saveAdminProductButton.disabled = false;
+        saveAdminProductButton.textContent = "Add Product";
+
+    }
+
+});
+
+
+ // ======================================
+ // EDIT EXISTING PRODUCT
+ // ======================================
+
+function startAdminProductEdit(productId) {
+
+    const product = adminProducts.find(
+        item => Number(item.product_id) === Number(productId)
+    );
+
+    if (!product) {
+        adminProductMessage.textContent = "Product not found.";
+        return;
+    }
+
+    // Populate the form with existing product information
+    adminProductId.value = product.product_id;
+    adminProductName.value = product.product_name;
+    adminProductCategory.value = product.category_id;
+    adminProductSku.value = product.sku || "";
+    adminProductDescription.value = product.description || "";
+    adminProductPrice.value = product.price;
+    adminProductStock.value = product.stock_quantity;
+    adminProductImage.value = product.image_url || "";
+
+    // Change form to edit mode
+    adminProductFormHeading.textContent = "Edit Product";
+    saveAdminProductButton.textContent = "Update Product";
+    cancelAdminProductEditButton.hidden = false;
+
+    adminProductMessage.textContent =
+        `Editing ${product.product_name}`;
+
+    adminProductForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+// ======================================
+// RESET PRODUCT FORM
+// ======================================
+
+function resetAdminProductForm() {
+
+    adminProductForm.reset();
+
+    adminProductId.value = "";
+
+    adminProductFormHeading.textContent = "Add New Product";
+    saveAdminProductButton.textContent = "Add Product";
+
+    cancelAdminProductEditButton.hidden = true;
+
+    adminProductMessage.textContent = "";
+}
+
+
+// Cancel editing
+cancelAdminProductEditButton.addEventListener("click", resetAdminProductForm);
+
+
+// ======================================
+// DEACTIVATE PRODUCT
+// ======================================
+
+async function deleteAdminProduct(productId) {
+
+    const product = adminProducts.find(
+        item => Number(item.product_id) === Number(productId)
+    );
+
+    if (!product) {
+        adminProductMessage.textContent = "Product not found.";
+        return;
+    }
+
+    const confirmed = confirm(
+        `Are you sure you want to deactivate ${product.product_name}?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        adminProductMessage.textContent = "Deactivating product...";
+
+        const data = await adminProductRequest(`/${productId}`, {
+            method: "DELETE"
+        });
+
+        // Reset the form if the deactivated product was being edited
+        if (Number(adminProductId.value) === Number(productId)) {
+            resetAdminProductForm();
+        }
+
+        adminProductMessage.textContent =
+            data.message || "Product deactivated successfully!";
+
+        // Refresh both product displays
+        await fetchAdminProducts();
+        await fetchProducts();
+
+    } catch (error) {
+
+        console.error("Deactivate product error:", error);
+
+        adminProductMessage.textContent = error.message;
+
+    }
+}
+
+// ======================================
+// ADMIN PRODUCT INVENTORY ACTIONS
+// ======================================
+
+
+// ======================================
+// ADMIN PRODUCT INVENTORY ACTIONS
+// ======================================
+
+adminProductsList.addEventListener("click", function(event) {
+
+    // Edit product
+    const editButton = event.target.closest(".admin-edit-product-btn");
+
+    if (editButton) {
+
+        const productId = editButton.dataset.id;
+
+        startAdminProductEdit(productId);
+
+        return;
+    }
+
+    // Deactivate product
+    const deleteButton = event.target.closest(".admin-delete-product-btn");
+
+    if (deleteButton) {
+
+        const productId = deleteButton.dataset.id;
+
+        deleteAdminProduct(productId);
+
+    }
+
+});
 
 
 // Display all customer orders
@@ -1102,11 +1495,11 @@ function showMainApp() {
     fetchCart();
     fetchOrders();
 
-    // Load all customer orders for administrators
+    // Load orders and product inventory for administrators
     if (isAdmin) {
-        fetchAdminOrders();
+    fetchAdminOrders();
+    fetchAdminProducts();
     }
-
 }
 
 // Return to the login screen

@@ -447,8 +447,157 @@
         <div id="admin-orders-list" class="admin-orders-list"></div>
 
     </div>
+    
+
+    <!-- PRODUCT INVENTORY MANAGEMENT -->
+
+    <div class="admin-products-container">
+
+        <div class="section-heading">
+            <h3>Product Inventory Management</h3>
+            <p>Add new products, update existing products and manage stock.</p>
+        </div>
+
+        <!-- ADD / EDIT PRODUCT FORM -->
+
+        <div class="admin-product-form-container">
+
+            <h3 id="product-form-heading">Add New Product</h3>
+
+            <form id="admin-product-form">
+
+                <input type="hidden" id="admin-product-id">
+
+                <div class="form-group">
+                    <label for="admin-product-name">Product Name</label>
+                    <input
+                        type="text"
+                        id="admin-product-name"
+                        placeholder="e.g. Fresh Mangoes"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-category">Category</label>
+                    <select id="admin-product-category" required>
+                        <option value="">Select Category</option>
+                        <option value="1">Fruits</option>
+                        <option value="2">Vegetables</option>
+                        <option value="3">Dairy</option>
+                        <option value="4">Beverages</option>
+                        <option value="5">Bakery</option>
+                        <option value="6">Household</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-sku">Product SKU</label>
+                    <input
+                        type="text"
+                        id="admin-product-sku"
+                        placeholder="e.g. FR003"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-description">Description</label>
+                    <textarea
+                        id="admin-product-description"
+                        placeholder="Enter product description"
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-price">Price (KSh)</label>
+                    <input
+                        type="number"
+                        id="admin-product-price"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-stock">Stock Quantity</label>
+                    <input
+                        type="number"
+                        id="admin-product-stock"
+                        min="0"
+                        step="1"
+                        value="0"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-product-image">Image URL</label>
+                    <input
+                        type="url"
+                        id="admin-product-image"
+                        placeholder="https://example.com/product.jpg"
+                    >
+                </div>
+
+                <div class="admin-product-form-buttons">
+
+                    <button type="submit" id="save-admin-product-btn">
+                        Add Product
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancel-admin-product-edit"
+                        hidden
+                    >
+                        Cancel Edit
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p id="admin-product-message" role="status"></p>
+
+        </div>
+
+        <!-- PRODUCT INVENTORY LIST -->
+
+        <div class="admin-product-list-container">
+
+            <div class="admin-product-list-heading">
+                <h3>Available Products</h3>
+
+                <button
+                    type="button"
+                    id="refresh-admin-products"
+                >
+                    Refresh Products
+                </button>
+            </div>
+
+            <p id="admin-products-loading" hidden>
+                Loading products...
+            </p>
+
+            <p id="admin-products-error" hidden></p>
+
+            <p id="admin-products-empty" hidden>
+                No active products found.
+            </p>
+
+            <div id="admin-products-list"
+                 class="admin-products-list">
+            </div>
+
+        </div>
+
+    </div>
 
 </section>
+
 <!-- ==============================
      ABOUT SECTION
 =============================== -->
