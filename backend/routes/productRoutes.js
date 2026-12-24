@@ -11,19 +11,26 @@ const {
     deleteProduct
 } = require("../controllers/productController");
 
-// GET all products
+const authenticateToken = require("../middleware/authMiddleware");
+const authorizeAdmin = require("../middleware/authorizeAdmin");
+
+// PUBLIC ROUTES
+
+// GET all active products
 router.get("/", getAllProducts);
 
-// GET product by ID
+// GET a single product
 router.get("/:id", getProductById);
 
-// ADD a new product
-router.post("/", createProduct);
+// ADMIN-ONLY ROUTES
 
-// UPDATE a product
-router.put("/:id", updateProduct);
+// Add a product
+router.post("/", authenticateToken, authorizeAdmin, createProduct);
 
-// DELETE a product
-router.delete("/:id", deleteProduct);
+// Update a product
+router.put("/:id", authenticateToken, authorizeAdmin, updateProduct);
+
+// Soft-delete a product
+router.delete("/:id", authenticateToken, authorizeAdmin, deleteProduct);
 
 module.exports = router;
