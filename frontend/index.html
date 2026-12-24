@@ -73,8 +73,9 @@
             <a href="#home">Home</a>
             <a href="#products">Products</a>
             <a href="#cart">
-                 Cart (<span id="cart-count">0</span>)
+                Cart (<span id="cart-count">0</span>)
             </a>
+            <a href="#my-orders">My Orders</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
         </nav>
@@ -359,9 +360,39 @@
 
 </section>
 
-    <!-- ==============================
-         ABOUT SECTION
-    =============================== -->
+<!-- ==============================
+     MY ORDERS SECTION
+=============================== -->
+
+<section id="my-orders" class="orders-section">
+
+    <div class="section-heading">
+        <h2>My Orders</h2>
+        <p>View your previous purchases and track their status.</p>
+    </div>
+
+    <!-- Loading message -->
+    <p id="orders-loading" class="status-message" hidden>
+        Loading your orders...
+    </p>
+
+    <!-- Error message -->
+    <p id="orders-error" class="error-message" hidden></p>
+
+    <!-- Empty orders message -->
+    <p id="orders-empty" class="status-message" hidden>
+        You haven't placed any orders yet.
+    </p>
+
+    <!-- Orders will be displayed here -->
+    <div id="orders-list" class="orders-list"></div>
+
+</section>
+
+<!-- ==============================
+     ABOUT SECTION
+=============================== -->
+
 
     <section id="about" class="about-section">
 

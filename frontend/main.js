@@ -31,6 +31,11 @@ const categoryFilter = document.getElementById("category-filter");
 const sortSelect = document.getElementById("sort-select");
 const loadingMessage = document.getElementById("loading-message");
 const errorMessage = document.getElementById("error-message");
+// My Orders HTML elements
+const ordersLoading = document.getElementById("orders-loading");
+const ordersError = document.getElementById("orders-error");
+const ordersEmpty = document.getElementById("orders-empty");
+const ordersList = document.getElementById("orders-list");
 
 // Store products retrieved from the API
 let allProducts = [];
@@ -98,6 +103,156 @@ async function fetchCart() {
 
     }
 }
+
+// ======================================
+// FETCH CUSTOMER ORDER HISTORY
+// ======================================
+
+async function fetchOrders() {
+
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        return;
+    }
+
+    ordersLoading.hidden = false;
+    ordersError.hidden = true;
+    ordersEmpty.hidden = true;
+
+    try {
+
+        const response = await fetch(ORDER_API_URL, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            if (response.status === 401 || response.status === 403) {
+                sessionStorage.removeItem("authToken");
+                showLoginPage();
+            }
+
+            throw new Error(data.message || "Unable to load your orders.");
+        }
+
+        renderOrders(data.orders || []);
+
+    } catch (error) {
+
+        console.error("Order history loading error:", error);
+
+        ordersError.textContent = error.message;
+        ordersError.hidden = false;
+
+    } finally {
+
+        ordersLoading.hidden = true;
+
+    }
+}
+
+
+// ======================================
+// DISPLAY CUSTOMER ORDER HISTORY
+// ======================================
+
+function renderOrders(orders) {
+
+    ordersList.replaceChildren();
+    ordersEmpty.hidden = orders.length > 0;
+
+    if (orders.length === 0) {
+        return;
+    }
+
+    orders.forEach(order => {
+
+        // Create order card
+        const orderCard = document.createElement("article");
+        orderCard.className = "order-card";
+
+        // Order heading
+        const heading = document.createElement("h3");
+        heading.textContent = `Order #${order.order_id}`;
+
+        // Order date
+        const date = document.createElement("p");
+        const orderDate = new Date(order.order_date);
+
+        date.textContent = `Date: ${
+            Number.isNaN(orderDate.getTime())
+                ? order.order_date
+                : orderDate.toLocaleString()
+        }`;
+
+        // Order total
+        const total = document.createElement("p");
+        total.textContent =
+            `Total: KSh ${Number(order.total_amount).toFixed(2)}`;
+
+        // Order status
+        const status = document.createElement("p");
+        status.textContent =
+            `Order Status: ${order.order_status.toUpperCase()}`;
+
+        // Payment information
+        const payment = document.createElement("p");
+        payment.textContent =
+            `Payment: ${order.payment_method.toUpperCase()} - ${
+                order.payment_status.toUpperCase()
+            }`;
+
+        // Delivery address
+        const address = document.createElement("p");
+        address.textContent = `Delivery Address: ${order.delivery_address}`;
+
+        // Expandable order items
+        const itemsDetails = document.createElement("details");
+
+        const itemsSummary = document.createElement("summary");
+        itemsSummary.textContent =
+            `View Products (${order.items.length})`;
+
+        const itemsList = document.createElement("ul");
+
+        order.items.forEach(item => {
+
+            const listItem = document.createElement("li");
+
+            listItem.textContent =
+                `${item.product_name} — Quantity: ${item.quantity} — ` +
+                `Unit Price: KSh ${Number(item.unit_price).toFixed(2)} — ` +
+                `Subtotal: KSh ${Number(item.item_total).toFixed(2)}`;
+
+            itemsList.appendChild(listItem);
+
+        });
+
+        itemsDetails.append(itemsSummary, itemsList);
+
+        // Add all information to the order card
+        orderCard.append(
+            heading,
+            date,
+            total,
+            status,
+            payment,
+            address,
+            itemsDetails
+        );
+
+        ordersList.appendChild(orderCard);
+
+    });
+
+}
+
 // Shopping cart HTML elements
 const cartCount = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
@@ -593,7 +748,7 @@ function showMainApp() {
 
     fetchProducts();
     fetchCart();
-
+    fetchOrders();
 }
 
 // Return to the login screen
@@ -821,6 +976,9 @@ confirmedDeliveryAddress.textContent =
 
         // Refresh shopping cart
         await fetchCart();
+
+        // Refresh customer order history
+        await fetchOrders();
 
     } catch (error) {
 
