@@ -36,6 +36,22 @@ const ordersLoading = document.getElementById("orders-loading");
 const ordersError = document.getElementById("orders-error");
 const ordersEmpty = document.getElementById("orders-empty");
 const ordersList = document.getElementById("orders-list");
+// Admin Dashboard HTML elements
+const adminNavLink = document.getElementById("admin-nav-link");
+const adminDashboard = document.getElementById("admin-dashboard");
+
+const adminTotalOrders = document.getElementById("admin-total-orders");
+const adminPendingOrders = document.getElementById("admin-pending-orders");
+const adminTotalSales = document.getElementById("admin-total-sales");
+
+const adminOrdersLoading = document.getElementById("admin-orders-loading");
+const adminOrdersError = document.getElementById("admin-orders-error");
+const adminOrdersEmpty = document.getElementById("admin-orders-empty");
+const adminOrdersList = document.getElementById("admin-orders-list");
+
+const refreshAdminOrdersButton = document.getElementById(
+    "refresh-admin-orders"
+);
 
 // Store products retrieved from the API
 let allProducts = [];
@@ -252,6 +268,334 @@ function renderOrders(orders) {
     });
 
 }
+
+// ======================================
+// ADMIN ORDER MANAGEMENT
+// ======================================
+
+// Fetch all orders belonging to all customers
+async function fetchAdminOrders() {
+
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        return;
+    }
+
+    adminOrdersLoading.hidden = false;
+    adminOrdersError.hidden = true;
+    adminOrdersEmpty.hidden = true;
+
+    try {
+
+        const response = await fetch(`${ORDER_API_URL}/admin/all`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load customer orders."
+            );
+        }
+
+        renderAdminOrders(data.orders || []);
+
+    } catch (error) {
+
+        console.error("Admin orders loading error:", error);
+
+        adminOrdersError.textContent = error.message;
+        adminOrdersError.hidden = false;
+
+    } finally {
+
+        adminOrdersLoading.hidden = true;
+
+    }
+
+}
+
+
+// Display all customer orders
+function renderAdminOrders(orders) {
+
+    adminOrdersList.replaceChildren();
+
+    // Update dashboard statistics
+    adminTotalOrders.textContent = orders.length;
+
+    const pendingCount = orders.filter(
+        order => order.order_status === "pending"
+    ).length;
+
+    adminPendingOrders.textContent = pendingCount;
+
+    const totalValue = orders.reduce(
+        (total, order) => total + Number(order.total_amount),
+        0
+    );
+
+    adminTotalSales.textContent =
+        `KSh ${totalValue.toFixed(2)}`;
+
+    // Display empty message when there are no orders
+    adminOrdersEmpty.hidden = orders.length > 0;
+
+    if (orders.length === 0) {
+        return;
+    }
+
+    // Create an order card for every customer order
+    orders.forEach(order => {
+
+        const orderCard = document.createElement("article");
+        orderCard.className = "admin-order-card";
+
+        // Order heading
+        const heading = document.createElement("h3");
+
+        heading.textContent = `Order #${order.order_id}`;
+
+        // Customer information
+        const customer = document.createElement("p");
+
+        customer.textContent =
+            `Customer: ${order.customer_name}`;
+
+        const email = document.createElement("p");
+
+        email.textContent =
+            `Email: ${order.customer_email}`;
+
+        const phone = document.createElement("p");
+
+        phone.textContent =
+            `Phone: ${order.customer_phone || "Not provided"}`;
+
+        // Order total
+        const total = document.createElement("p");
+
+        total.textContent =
+            `Total: KSh ${Number(order.total_amount).toFixed(2)}`;
+
+        // Payment information
+        const payment = document.createElement("p");
+
+        payment.textContent =
+            `Payment: ${order.payment_method.toUpperCase()} - ` +
+            `${order.payment_status.toUpperCase()}`;
+
+        // Delivery address
+        const address = document.createElement("p");
+
+        address.textContent =
+            `Delivery Address: ${order.delivery_address}`;
+
+        // Order date
+        const date = document.createElement("p");
+
+        const orderDate = new Date(order.order_date);
+
+        date.textContent =
+            `Date: ${
+                Number.isNaN(orderDate.getTime())
+                    ? order.order_date
+                    : orderDate.toLocaleString()
+            }`;
+
+        // Current order status
+        const currentStatus = document.createElement("p");
+
+        currentStatus.textContent =
+            `Current Status: ${order.order_status.toUpperCase()}`;
+
+        // Status selection
+        const statusLabel = document.createElement("label");
+
+        statusLabel.textContent = "Update Order Status: ";
+
+        const statusSelect = document.createElement("select");
+
+        statusSelect.className = "admin-status-select";
+
+        statusSelect.dataset.orderId = order.order_id;
+
+        const statuses = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+        ];
+
+        statuses.forEach(status => {
+
+            const option = document.createElement("option");
+
+            option.value = status;
+            option.textContent =
+                status.charAt(0).toUpperCase() + status.slice(1);
+
+            statusSelect.appendChild(option);
+
+        });
+
+        statusSelect.value = order.order_status;
+
+        statusLabel.appendChild(statusSelect);
+
+        // Update button
+        const updateButton = document.createElement("button");
+
+        updateButton.type = "button";
+        updateButton.className = "admin-update-status-btn";
+        updateButton.dataset.orderId = order.order_id;
+        updateButton.textContent = "Update Status";
+
+        // Ordered products
+        const itemsDetails = document.createElement("details");
+
+        const itemsSummary = document.createElement("summary");
+
+        const items = order.items || [];
+
+        itemsSummary.textContent =
+            `View Products (${items.length})`;
+
+        const itemsList = document.createElement("ul");
+
+        items.forEach(item => {
+
+            const listItem = document.createElement("li");
+
+            listItem.textContent =
+                `${item.product_name} - Quantity: ${item.quantity} - ` +
+                `Unit Price: KSh ${Number(item.unit_price).toFixed(2)}`;
+
+            itemsList.appendChild(listItem);
+
+        });
+
+        itemsDetails.append(itemsSummary, itemsList);
+
+        // Assemble order card
+        orderCard.append(
+            heading,
+            customer,
+            email,
+            phone,
+            total,
+            payment,
+            address,
+            date,
+            currentStatus,
+            statusLabel,
+            updateButton,
+            itemsDetails
+        );
+
+        adminOrdersList.appendChild(orderCard);
+
+    });
+
+}
+
+
+// Update an individual order's status
+async function updateAdminOrderStatus(orderId, newStatus, button) {
+
+    const token = sessionStorage.getItem("authToken");
+
+    if (!token) {
+        adminOrdersError.textContent =
+            "Your session has expired. Please log in again.";
+
+        adminOrdersError.hidden = false;
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+
+        const response = await fetch(
+            `${ORDER_API_URL}/admin/${orderId}/status`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+
+                body: JSON.stringify({
+                    order_status: newStatus
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to update order status."
+            );
+        }
+
+        alert(data.message);
+
+        // Reload orders to display the latest status and statistics
+        await fetchAdminOrders();
+
+    } catch (error) {
+
+        console.error("Order status update error:", error);
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Update Status";
+
+    }
+
+}
+
+
+// Handle status update button clicks
+adminOrdersList.addEventListener("click", function(event) {
+
+    const button = event.target.closest(".admin-update-status-btn");
+
+    if (!button) {
+        return;
+    }
+
+    const orderId = button.dataset.orderId;
+
+    const statusSelect = adminOrdersList.querySelector(
+        `.admin-status-select[data-order-id="${orderId}"]`
+    );
+
+    if (!statusSelect) {
+        return;
+    }
+
+    const newStatus = statusSelect.value;
+
+    updateAdminOrderStatus(orderId, newStatus, button);
+
+});
+
+
+// Refresh admin orders
+refreshAdminOrdersButton.addEventListener("click", fetchAdminOrders);
 
 // Shopping cart HTML elements
 const cartCount = document.getElementById("cart-count");
@@ -746,9 +1090,23 @@ function showMainApp() {
     accountSection.hidden = true;
     appContent.hidden = false;
 
+    const userRole = sessionStorage.getItem("userRole");
+
+    const isAdmin = userRole === "admin";
+
+    // Show admin navigation and dashboard only to administrators
+    adminNavLink.hidden = !isAdmin;
+    adminDashboard.hidden = !isAdmin;
+
     fetchProducts();
     fetchCart();
     fetchOrders();
+
+    // Load all customer orders for administrators
+    if (isAdmin) {
+        fetchAdminOrders();
+    }
+
 }
 
 // Return to the login screen
@@ -796,6 +1154,7 @@ loginForm.addEventListener("submit", async function(event) {
 
         // Save token for this browser tab session
         sessionStorage.setItem("authToken", data.token);
+        sessionStorage.setItem("userRole", data.user.role);
 
         authMessage.textContent = "Login successful!";
 
@@ -818,6 +1177,7 @@ loginForm.addEventListener("submit", async function(event) {
 logoutButton.addEventListener("click", function() {
 
     sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("userRole");
 
     // Clear the local cart display
     cart = [];

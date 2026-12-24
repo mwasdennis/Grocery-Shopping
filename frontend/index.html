@@ -76,6 +76,9 @@
                 Cart (<span id="cart-count">0</span>)
             </a>
             <a href="#my-orders">My Orders</a>
+            <a href="#admin-dashboard" id="admin-nav-link" hidden>
+                    Admin Dashboard
+            </a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
         </nav>
@@ -389,6 +392,63 @@
 
 </section>
 
+    <!-- ==============================
+     ADMIN DASHBOARD
+=============================== -->
+
+<section id="admin-dashboard" class="admin-dashboard-section" hidden>
+
+    <div class="section-heading">
+        <h2>Admin Dashboard</h2>
+        <p>Manage customer orders and monitor grocery sales.</p>
+    </div>
+
+    <!-- DASHBOARD SUMMARY -->
+
+    <div class="admin-summary">
+
+        <div class="admin-summary-card">
+            <h3>Total Orders</h3>
+            <p id="admin-total-orders">0</p>
+        </div>
+
+        <div class="admin-summary-card">
+            <h3>Pending Orders</h3>
+            <p id="admin-pending-orders">0</p>
+        </div>
+
+        <div class="admin-summary-card">
+            <h3>Total Sales</h3>
+            <p id="admin-total-sales">KSh 0.00</p>
+        </div>
+
+    </div>
+
+    <!-- ORDER MANAGEMENT -->
+
+    <div class="admin-orders-container">
+
+        <h3>Customer Orders</h3>
+
+        <button type="button" id="refresh-admin-orders">
+            Refresh Orders
+        </button>
+
+        <p id="admin-orders-loading" hidden>
+            Loading customer orders...
+        </p>
+
+        <p id="admin-orders-error" hidden></p>
+
+        <p id="admin-orders-empty" hidden>
+            No customer orders found.
+        </p>
+
+        <div id="admin-orders-list" class="admin-orders-list"></div>
+
+    </div>
+
+</section>
 <!-- ==============================
      ABOUT SECTION
 =============================== -->
