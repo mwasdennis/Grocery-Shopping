@@ -68,7 +68,7 @@ nav a:hover {
 ================================= */
 
 .hero {
-    background: var(--dark-light);
+    background: rgb(4, 102, 17);
     color: var(--white);
     padding: 65px 7%;
     text-align: center;
@@ -563,14 +563,14 @@ footer span {
 ========================================= */
 
 :root {
-    --dark: #101510;
-    --dark-light: #183B2A;
-    --green: #A3E635;
+    --dark: #156615;
+    --dark-light: #0d0e0d9d;
+    --green: #121312;
     --green-dark: #14532D;
-    --white: #F5EBDD;
-    --light: #E8DCC4;
-    --gray: #655D50;
-    --border: #C8B99F;
+    --white: #ffffff;
+    --light: #ffffff;
+    --gray: #788375;
+    --border: #05c7f8;
 }
 
 /* =========================================
