@@ -314,7 +314,284 @@ const getOrders = async (req, res) => {
 
 };
 
+
+// ADMIN: GET ALL CUSTOMER ORDERS
+
+const getAllOrders = async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            `SELECT
+                o.order_id,
+                o.user_id,
+                u.full_name,
+                u.email,
+                o.total_amount,
+                o.order_status,
+                o.payment_method,
+                o.payment_status,
+                o.delivery_address,
+                o.order_date,
+
+                oi.order_item_id,
+                oi.product_id,
+                oi.quantity,
+                oi.unit_price,
+
+                p.product_name,
+                p.image_url
+
+             FROM orders o
+
+             INNER JOIN users u
+                ON o.user_id = u.user_id
+
+             LEFT JOIN order_items oi
+                ON o.order_id = oi.order_id
+
+             LEFT JOIN products p
+                ON oi.product_id = p.product_id
+
+             ORDER BY o.order_date DESC,
+                      o.order_id DESC,
+                      oi.order_item_id ASC`
+        );
+
+        const ordersMap = new Map();
+
+        for (const row of rows) {
+            if (!ordersMap.has(row.order_id)) {
+                ordersMap.set(row.order_id, {
+                    order_id: row.order_id,
+                    user_id: row.user_id,
+                    customer_name: row.full_name,
+                    customer_email: row.email,
+                    total_amount: Number(row.total_amount),
+                    order_status: row.order_status,
+                    payment_method: row.payment_method,
+                    payment_status: row.payment_status,
+                    delivery_address: row.delivery_address,
+                    order_date: row.order_date,
+                    items: []
+                });
+            }
+
+            if (row.order_item_id !== null) {
+                const quantity = Number(row.quantity);
+                const unitPrice = Number(row.unit_price);
+
+                ordersMap.get(row.order_id).items.push({
+                    order_item_id: row.order_item_id,
+                    product_id: row.product_id,
+                    product_name: row.product_name,
+                    image_url: row.image_url,
+                    quantity,
+                    unit_price: unitPrice,
+                    item_total: Number(
+                        (quantity * unitPrice).toFixed(2)
+                    )
+                });
+            }
+        }
+
+        const orders = Array.from(ordersMap.values());
+
+        return res.status(200).json({
+            success: true,
+            count: orders.length,
+            orders
+        });
+
+    } catch (error) {
+        console.error("Admin fetch orders error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve all orders."
+        });
+    }
+};
+
+
+// ADMIN: GET DETAILS OF ONE ORDER
+
+const getOrderDetails = async (req, res) => {
+    try {
+        const orderId = Number(req.params.id);
+
+        if (!Number.isInteger(orderId) || orderId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID."
+            });
+        }
+
+        const [rows] = await db.query(
+            `SELECT
+                o.order_id,
+                o.user_id,
+                u.full_name,
+                u.email,
+                u.phone,
+                o.total_amount,
+                o.order_status,
+                o.payment_method,
+                o.payment_status,
+                o.delivery_address,
+                o.order_date,
+
+                oi.order_item_id,
+                oi.product_id,
+                oi.quantity,
+                oi.unit_price,
+
+                p.product_name,
+                p.image_url
+
+             FROM orders o
+
+             INNER JOIN users u
+                ON o.user_id = u.user_id
+
+             LEFT JOIN order_items oi
+                ON o.order_id = oi.order_id
+
+             LEFT JOIN products p
+                ON oi.product_id = p.product_id
+
+             WHERE o.order_id = ?
+
+             ORDER BY oi.order_item_id ASC`,
+            [orderId]
+        );
+
+        if (rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found."
+            });
+        }
+
+        const firstRow = rows[0];
+
+        const order = {
+            order_id: firstRow.order_id,
+            user_id: firstRow.user_id,
+            customer_name: firstRow.full_name,
+            customer_email: firstRow.email,
+            customer_phone: firstRow.phone,
+            total_amount: Number(firstRow.total_amount),
+            order_status: firstRow.order_status,
+            payment_method: firstRow.payment_method,
+            payment_status: firstRow.payment_status,
+            delivery_address: firstRow.delivery_address,
+            order_date: firstRow.order_date,
+            items: []
+        };
+
+        for (const row of rows) {
+            if (row.order_item_id !== null) {
+                const quantity = Number(row.quantity);
+                const unitPrice = Number(row.unit_price);
+
+                order.items.push({
+                    order_item_id: row.order_item_id,
+                    product_id: row.product_id,
+                    product_name: row.product_name,
+                    image_url: row.image_url,
+                    quantity,
+                    unit_price: unitPrice,
+                    item_total: Number(
+                        (quantity * unitPrice).toFixed(2)
+                    )
+                });
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            order
+        });
+
+    } catch (error) {
+        console.error("Admin order details error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to retrieve order details."
+        });
+    }
+};
+
+
+// ADMIN: UPDATE ORDER STATUS
+
+const updateOrderStatus = async (req, res) => {
+    try {
+        const orderId = Number(req.params.id);
+        const { order_status } = req.body;
+
+        const allowedStatuses = [
+            "pending",
+            "processing",
+            "completed",
+            "cancelled"
+        ];
+
+        if (!Number.isInteger(orderId) || orderId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID."
+            });
+        }
+
+        if (!allowedStatuses.includes(order_status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order status."
+            });
+        }
+
+        const [existingOrders] = await db.query(
+            "SELECT order_id FROM orders WHERE order_id = ?",
+            [orderId]
+        );
+
+        if (existingOrders.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found."
+            });
+        }
+
+        await db.query(
+            `UPDATE orders
+             SET order_status = ?
+             WHERE order_id = ?`,
+            [order_status, orderId]
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Order status updated successfully.",
+            order_id: orderId,
+            order_status
+        });
+
+    } catch (error) {
+        console.error("Admin update order status error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update order status."
+        });
+    }
+};
+
+
 module.exports = {
     createOrder,
-    getOrders
+    getOrders,
+    getAllOrders,
+    getOrderDetails,
+    updateOrderStatus
 };
