@@ -238,9 +238,11 @@
             <!-- CHECKOUT FORM -->
 <div id="checkout-form-container" hidden>
 
-    <h3>Checkout Details</h3>
+    <div class="checkout-modal-dialog">
 
-    <form id="checkout-form">
+        <h3>Checkout Details</h3>
+
+        <form id="checkout-form">
 
        <!-- COUNTY SELECTION -->
 <div class="form-group">
@@ -310,50 +312,71 @@
             Place Order
         </button>
 
-        <button type="button" id="cancel-checkout-btn">
+                <button type="button" id="cancel-checkout-btn">
             Cancel
         </button>
 
-    </form>
+        </form>
+
+    </div>
 
 </div>
 
 <!-- ORDER CONFIRMATION -->
+<!-- ORDER CONFIRMATION MODAL -->
 <div id="order-confirmation" hidden>
 
-    <h3>Order Placed Successfully!</h3>
+    <div class="confirmation-modal-dialog">
 
-    <div id="order-confirmation-details">
+        <div class="confirmation-success-icon">
+            ✓
+        </div>
 
-        <p><strong>Order Number:</strong>
-            <span id="confirmed-order-id"></span>
+        <h3>Order Placed Successfully!</h3>
+
+        <p class="confirmation-message">
+            Thank you for shopping with us. Your order has been received.
         </p>
 
-        <p><strong>Total Amount:</strong>
-            <span id="confirmed-order-total"></span>
-        </p>
+        <div id="order-confirmation-details">
 
-        <p><strong>Payment Method:</strong>
-            <span id="confirmed-payment-method"></span>
-        </p>
+            <p>
+                <strong>Order Number:</strong>
+                <span id="confirmed-order-id"></span>
+            </p>
 
-        <p><strong>Payment Status:</strong>
-            <span id="confirmed-payment-status"></span>
-        </p>
+            <p>
+                <strong>Total Amount:</strong>
+                <span id="confirmed-order-total"></span>
+            </p>
 
-        <p><strong>Order Status:</strong>
-            <span id="confirmed-order-status"></span>
-        </p>
+            <p>
+                <strong>Payment Method:</strong>
+                <span id="confirmed-payment-method"></span>
+            </p>
 
-        <p><strong>Delivery Address:</strong>
-            <span id="confirmed-delivery-address"></span>
-        </p>
+            <p>
+                <strong>Payment Status:</strong>
+                <span id="confirmed-payment-status"></span>
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+                <span id="confirmed-order-status"></span>
+            </p>
+
+            <p>
+                <strong>Delivery Address:</strong>
+                <span id="confirmed-delivery-address"></span>
+            </p>
+
+        </div>
+
+        <button type="button" id="continue-shopping-btn">
+            Continue Shopping
+        </button>
 
     </div>
-
-    <button type="button" id="continue-shopping-btn">
-        Continue Shopping
-    </button>
 
 </div>
 

@@ -1581,11 +1581,12 @@ logoutButton.addEventListener("click", function() {
 
 });
 
+
 // ======================================
 // 16. CHECKOUT FORM DISPLAY
 // ======================================
 
-// Open checkout form
+// Open checkout modal
 checkoutButton.addEventListener("click", function() {
 
     if (cart.length === 0) {
@@ -1596,28 +1597,46 @@ checkoutButton.addEventListener("click", function() {
     checkoutFormContainer.hidden = false;
     orderConfirmation.hidden = true;
 
-    checkoutFormContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+    // Prevent background scrolling
+    document.body.style.overflow = "hidden";
 
 });
+
+// Close checkout modal
+function closeCheckoutModal() {
+
+    checkoutFormContainer.hidden = true;
+
+    // Restore background scrolling
+    document.body.style.overflow = "";
+
+}
 
 // Cancel checkout
 cancelCheckoutButton.addEventListener("click", function() {
 
-    checkoutFormContainer.hidden = true;
+    closeCheckoutModal();
 
 });
 
-// Continue shopping after successful order
-continueShoppingButton.addEventListener("click", function() {
+// Close modal when clicking outside the popup
+checkoutFormContainer.addEventListener("click", function(event) {
 
-    orderConfirmation.hidden = true;
+    if (event.target === checkoutFormContainer) {
+        closeCheckoutModal();
+    }
 
-    document.getElementById("cart-section").scrollIntoView({
-        behavior: "smooth"
-    });
+});
+
+// Close modal using Escape key
+document.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Escape" &&
+        !checkoutFormContainer.hidden
+    ) {
+        closeCheckoutModal();
+    }
 
 });
 
@@ -1716,16 +1735,14 @@ confirmedOrderStatus.textContent =
 confirmedDeliveryAddress.textContent =
     order.delivery_address;
     
-        // Hide checkout form
-        checkoutFormContainer.hidden = true;
+        // Close checkout popup
+closeCheckoutModal();
 
-        // Show confirmation
-        orderConfirmation.hidden = false;
+// Show order confirmation popup
+orderConfirmation.hidden = false;
 
-        orderConfirmation.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+// Prevent background scrolling
+document.body.style.overflow = "hidden";
 
         // Refresh shopping cart
         await fetchCart();

@@ -2112,3 +2112,207 @@ footer span {
         font-size: 13px;
     }
 }
+
+/* ======================================
+   CHECKOUT MODAL
+====================================== */
+
+/* Full-screen dark overlay */
+#checkout-form-container {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 25px;
+    background: rgba(10, 35, 25, 0.68);
+
+    overflow-y: auto;
+}
+
+/* Ensure the modal stays hidden when requested */
+#checkout-form-container[hidden] {
+    display: none !important;
+}
+
+/* Checkout popup panel */
+.checkout-modal-dialog {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 30px;
+
+    background: #FFFFFF;
+    border: 1px solid #DCE6DE;
+    border-radius: 18px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    animation: checkoutModalAppear 0.25s ease;
+}
+
+/* Modal heading */
+.checkout-modal-dialog h3 {
+    margin-top: 0;
+    margin-bottom: 25px;
+
+    color: #064E3B;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+/* Modal entrance animation */
+@keyframes checkoutModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    #checkout-form-container {
+        padding: 12px;
+        align-items: center;
+    }
+
+    .checkout-modal-dialog {
+        max-height: 94vh;
+        padding: 22px 18px;
+        border-radius: 14px;
+    }
+}
+
+
+/* ======================================
+   ORDER CONFIRMATION MODAL
+====================================== */
+
+#order-confirmation {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    background: rgba(10, 35, 25, 0.72);
+
+    overflow-y: auto;
+}
+
+#order-confirmation[hidden] {
+    display: none !important;
+}
+
+.confirmation-modal-dialog {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 32px;
+
+    background: #FFFFFF;
+    border: 1px solid #DCE6DE;
+    border-radius: 20px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    text-align: center;
+
+    animation: checkoutModalAppear 0.25s ease;
+}
+
+.confirmation-success-icon {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 18px;
+
+    border-radius: 50%;
+    background: #DCFCE7;
+    color: #15803D;
+
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.confirmation-modal-dialog h3 {
+    margin: 0 0 12px;
+    color: #064E3B;
+    font-size: 1.5rem;
+}
+
+.confirmation-message {
+    margin-bottom: 24px;
+    color: #64756B;
+    line-height: 1.6;
+}
+
+#order-confirmation-details {
+    padding: 18px;
+    margin-bottom: 24px;
+
+    background: #F8FAF8;
+    border: 1px solid #DCE6DE;
+    border-radius: 12px;
+
+    text-align: left;
+}
+
+#order-confirmation-details p {
+    margin: 10px 0;
+    color: #193B30;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#order-confirmation-details strong {
+    color: #064E3B;
+}
+
+#continue-shopping-btn {
+    width: 100%;
+    padding: 14px 20px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #087F5B;
+    color: #FFFFFF;
+
+    font-size: 1rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#continue-shopping-btn:hover {
+    background: #065F46;
+}
+
+@media (max-width: 600px) {
+    .confirmation-modal-dialog {
+        padding: 24px 18px;
+        max-height: 94vh;
+    }
+}
