@@ -1622,7 +1622,7 @@ checkoutFormContainer.addEventListener("click", function(event) {
 
     if (event.target === checkoutFormContainer) {
         closeCheckoutModal();
-    }s
+    }
 
 });
 
@@ -1638,25 +1638,7 @@ document.addEventListener("keydown", function(event) {
 
 });
 
-// ======================================
-// CLOSE ORDER CONFIRMATION POPUP
-// ======================================
 
-continueShoppingButton.addEventListener("click", function() {
-
-    // Close confirmation popup
-    orderConfirmation.hidden = true;
-
-    // Restore background scrolling
-    document.body.style.overflow = "";
-
-    // Return to shopping cart
-    document.getElementById("cart").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-});
 // ======================================
 // 17. SUBMIT CUSTOMER ORDER
 // ======================================

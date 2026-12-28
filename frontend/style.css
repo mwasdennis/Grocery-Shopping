@@ -2316,3 +2316,135 @@ footer span {
         max-height: 94vh;
     }
 }
+
+
+/* ======================================
+   ORDER SUCCESS CONFIRMATION POPUP
+====================================== */
+
+#order-confirmation {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    background: rgba(10, 35, 25, 0.72);
+
+    overflow-y: auto;
+}
+
+#order-confirmation[hidden] {
+    display: none !important;
+}
+
+.order-confirmation-dialog {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+    padding: 32px;
+
+    background: #FFFFFF;
+    border: 1px solid #DCE6DE;
+    border-radius: 20px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    text-align: center;
+
+    animation: checkoutModalAppear 0.25s ease;
+}
+
+/* Success checkmark */
+.order-success-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+    background: #DCFCE7;
+
+    color: #15803D;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.order-confirmation-dialog h3 {
+    margin: 0 0 12px;
+
+    color: #064E3B;
+    font-size: 1.5rem;
+}
+
+.order-success-message {
+    margin-bottom: 25px;
+    color: #64756B;
+    line-height: 1.6;
+}
+
+/* Order information */
+#order-confirmation-details {
+    margin-bottom: 25px;
+    padding: 18px;
+
+    background: #F8FAF8;
+    border: 1px solid #E2EAE3;
+    border-radius: 12px;
+
+    text-align: left;
+}
+
+#order-confirmation-details p {
+    margin: 10px 0;
+    color: #193B30;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#order-confirmation-details strong {
+    color: #064E3B;
+}
+
+/* Continue shopping button */
+#continue-shopping-btn {
+    width: 100%;
+    padding: 14px 20px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #087F5B;
+    color: #FFFFFF;
+
+    font-size: 1rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#continue-shopping-btn:hover {
+    background: #065F46;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .order-confirmation-dialog {
+        padding: 24px 18px;
+        max-height: 94vh;
+    }
+
+    .order-confirmation-dialog h3 {
+        font-size: 1.25rem;
+    }
+}
