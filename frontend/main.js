@@ -487,7 +487,7 @@ async function adminProductRequest(endpoint, options = {}) {
 // ADD NEW PRODUCT
 // ======================================
 
-adminProductForm.addEventListener("submit", async function(event) {
+adminProductForm?.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -622,7 +622,7 @@ function resetAdminProductForm() {
 
 
 // Cancel editing
-cancelAdminProductEditButton.addEventListener("click", resetAdminProductForm);
+cancelAdminProductEditButton?.addEventListener("click", resetAdminProductForm);
 
 
 // ======================================
@@ -686,7 +686,7 @@ async function deleteAdminProduct(productId) {
 // ADMIN PRODUCT INVENTORY ACTIONS
 // ======================================
 
-adminProductsList.addEventListener("click", function(event) {
+adminProductsList?.addEventListener("click", function(event) {
 
     // Edit product
     const editButton = event.target.closest(".admin-edit-product-btn");
@@ -962,7 +962,7 @@ async function updateAdminOrderStatus(orderId, newStatus, button) {
 
 
 // Handle status update button clicks
-adminOrdersList.addEventListener("click", function(event) {
+adminOrdersList?.addEventListener("click", function(event) {
 
     const button = event.target.closest(".admin-update-status-btn");
 
@@ -988,7 +988,15 @@ adminOrdersList.addEventListener("click", function(event) {
 
 
 // Refresh admin orders
-refreshAdminOrdersButton.addEventListener("click", fetchAdminOrders);
+
+if (refreshAdminOrdersButton) {
+    refreshAdminOrdersButton.addEventListener(
+        "click",
+        fetchAdminOrders
+    );
+}
+
+
 
 // Shopping cart HTML elements
 const cartCount = document.getElementById("cart-count");
@@ -1007,6 +1015,7 @@ const checkoutFormContainer = document.getElementById(
 );
 
 const deliveryDirections = document.getElementById("delivery-directions");
+
 const paymentMethodSelect = document.getElementById("payment-method");
 const placeOrderButton = document.getElementById("place-order-btn");
 
@@ -1448,19 +1457,39 @@ cartItems.addEventListener("click", async function(event) {
 // 12. CLEAR CART
 // ======================================
 
-clearCartButton.addEventListener("click", function() {
+clearCartButton.addEventListener("click", async function() {
+
     if (cart.length === 0) return;
 
     const confirmation = confirm(
         "Are you sure you want to clear your shopping cart?"
     );
 
-    if (confirmation) {
-        cart = [];
-        renderCart();
-    }
-});
+    if (!confirmation) return;
 
+    clearCartButton.disabled = true;
+
+    try {
+
+        await cartRequest("/clear", {
+            method: "DELETE"
+        });
+
+        await fetchCart();
+
+    } catch (error) {
+
+        console.error("Clear cart error:", error);
+
+        alert(error.message);
+
+    } finally {
+
+        clearCartButton.disabled = false;
+
+    }
+
+});
 // ======================================
 // 13. ADD TO CART BUTTON EVENTS
 // ======================================
@@ -1488,8 +1517,13 @@ function showMainApp() {
     const isAdmin = userRole === "admin";
 
     // Show admin navigation and dashboard only to administrators
+   if (adminNavLink) {
     adminNavLink.hidden = !isAdmin;
+}
+
+if (adminDashboard) {
     adminDashboard.hidden = !isAdmin;
+}
 
     fetchProducts();
     fetchCart();
@@ -1763,6 +1797,8 @@ document.body.style.overflow = "hidden";
 
 });
 
+
+
 // ======================================
 // 15. CHECK EXISTING LOGIN SESSION
 // ======================================
@@ -1811,3 +1847,23 @@ async function checkLoginSession() {
     }
 
 }
+
+// ======================================
+// CONTINUE SHOPPING BUTTON
+// ======================================
+
+continueShoppingButton.addEventListener("click", function() {
+
+    // Close the order confirmation popup
+    orderConfirmation.hidden = true;
+
+    // Restore page scrolling
+    document.body.style.overflow = "";
+
+    // Return to the products section
+    document.getElementById("products").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+});

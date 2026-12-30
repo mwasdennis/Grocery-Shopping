@@ -3,7 +3,7 @@
 // KENYAN DELIVERY LOCATION SELECTOR
 // ======================================
 
-// Get the dropdown elements
+// Get the delivery location dropdown elements
 const countySelect = document.getElementById("delivery-county");
 const subcountySelect = document.getElementById("delivery-subcounty");
 const wardSelect = document.getElementById("delivery-ward");
@@ -12,7 +12,6 @@ const wardSelect = document.getElementById("delivery-ward");
 let counties = [];
 let subcounties = [];
 let wards = [];
-
 // ======================================
 // 1. LOAD LOCATION DATA
 // ======================================
