@@ -1513,27 +1513,18 @@ function showMainApp() {
     appContent.hidden = false;
 
     const userRole = sessionStorage.getItem("userRole");
-
     const isAdmin = userRole === "admin";
 
-    // Show admin navigation and dashboard only to administrators
-   if (adminNavLink) {
-    adminNavLink.hidden = !isAdmin;
-}
+    // Show the admin navigation link only to administrators
+    if (adminNavLink) {
+        adminNavLink.hidden = !isAdmin;
+    }
 
-if (adminDashboard) {
-    adminDashboard.hidden = !isAdmin;
-}
-
+    // Load customer store information
     fetchProducts();
     fetchCart();
     fetchOrders();
 
-    // Load orders and product inventory for administrators
-    if (isAdmin) {
-    fetchAdminOrders();
-    fetchAdminProducts();
-    }
 }
 
 // Return to the login screen
@@ -1580,12 +1571,19 @@ loginForm.addEventListener("submit", async function(event) {
         }
 
         // Save token for this browser tab session
-        sessionStorage.setItem("authToken", data.token);
-        sessionStorage.setItem("userRole", data.user.role);
+sessionStorage.setItem("authToken", data.token);
+sessionStorage.setItem("userRole", data.user.role);
 
-        authMessage.textContent = "Login successful!";
+authMessage.textContent = "Login successful!";
 
-        showMainApp();
+// Redirect administrators to their separate dashboard
+if (data.user.role === "admin") {
+    window.location.href = "admin.html";
+    return;
+}
+
+// Customers continue to the shopping page
+showMainApp();
 
     } catch (error) {
 
